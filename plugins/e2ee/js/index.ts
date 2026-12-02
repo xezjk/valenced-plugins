@@ -24,7 +24,7 @@ export default plugin<{ jsonStorage: StorageData }>({
         }
     },
 
-    start({ api }) {
+    start(api) {
         const settings = api.jsonStorage.use();
         const { cleanup } = api
         
