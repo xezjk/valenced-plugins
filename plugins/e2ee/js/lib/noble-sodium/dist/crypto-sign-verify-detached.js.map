@@ -1,0 +1,1 @@
+{"version":3,"file":"crypto-sign-verify-detached.js","sourceRoot":"","sources":["../src/crypto-sign-verify-detached.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,OAAO,EAAE,MAAM,0BAA0B,CAAC;AAQnD,MAAM,UAAU,wBAAwB,CAAC,EACvC,SAAS,EACT,OAAO,EACP,SAAS,GACsB;IAC/B,OAAO,OAAO,CAAC,MAAM,CAAC,SAAS,EAAE,OAAO,EAAE,SAAS,CAAC,CAAC;AACvD,CAAC"}

@@ -1,5 +1,5 @@
-import sodium from './lib/libsodium/libsodium-wrappers.mjs'
-import { addPublicKey } from './3y3.ts'
+import { crypto_box_keypair } from './lib/noble-sodium/dist/wrappers.js'
+import { addPublicKey } from './3y3'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { before } from '@valenced/patcher'
@@ -21,16 +21,18 @@ export default plugin<{ jsonStorage: StorageData }>({
     },
 
     async start({ jsonStorage, cleanup }) {
-        await sodium.ready
-
         const settings = await jsonStorage.get()
 
-        if (!settings.encryptionPrivateKey || !settings.encryptionPublicKey) {
-            const keys = sodium.crypto_box_keypair()
+        let publicKey = settings.encryptionPublicKey
+
+        if (!settings.encryptionPrivateKey || !publicKey) {
+            const keys = crypto_box_keypair('base64')
+
+            publicKey = keys.publicKey
 
             await jsonStorage.set({
-                encryptionPublicKey: sodium.to_base64(keys.publicKey),
-                encryptionPrivateKey: sodium.to_base64(keys.privateKey)
+                encryptionPublicKey: keys.publicKey,
+                encryptionPrivateKey: keys.privateKey
             })
         }
 
@@ -45,7 +47,7 @@ export default plugin<{ jsonStorage: StorageData }>({
                             if (msg?.content) {
                                 args[1] = {
                                     ...msg,
-                                    content: addPublicKey(msg.content, settings.encryptionPublicKey)
+                                    content: addPublicKey(msg.content, publicKey)
                                 }
                             }
 
