@@ -24,35 +24,16 @@ export default plugin<{ jsonStorage: StorageData }>({
         }
     },
 
-    start(api) {
-        const settings = api.jsonStorage.use();
-        const { cleanup } = api
-        
-        init()
+    start({ jsonStorage, cleanup }) {
+        const settings = jsonStorage.cache
 
         if (!settings?.encryptionPrivateKey || !settings?.encryptionPublicKey) {
-            const encryptionKeys = sodium.crypto_box_keypair();
-            api.jsonStorage.set({
-                encryptionPublicKey: sodium.to_base64(encryptionKeys.publicKey),
-                encryptionPrivateKey: sodium.to_base64(encryptionKeys.privateKey)
-            });
+            const keys = sodium.crypto_box_keypair()
+
+            jsonStorage.set({
+                encryptionPublicKey: sodium.to_base64(keys.publicKey),
+                encryptionPrivateKey: sodium.to_base64(keys.privateKey)
+            })
         }
-	    
-	    cleanup(
-		    getModules(
-		        withProps<any>('sendMessage', 'revealMessage'),
-		        mod => {
-		            cleanup(
-		                before(mod, 'sendMessage', args => {
-		                    const msg = args[1]
-		                    if (msg?.content)
-		                        args[1] = { ...msg, content: addPublicKey(msg.content, settings.encryptionPublicKey) }
-		                    return args
-		                })
-		            )
-		        },
-		        { max: 1 }
-		    )
-		)
     }
 })

@@ -5,7 +5,7 @@
 	"description": "Enables End To End Encryption for users using the plugin.",
 	"author": "Xezjk <985520795126206464>",
 	"icon": "ic_hide_24px", 
-    "version": "1.0.0.1",
+    "version": "1.0.0.2",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
