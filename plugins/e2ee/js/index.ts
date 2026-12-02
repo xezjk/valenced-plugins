@@ -2,11 +2,7 @@ import sodium from './lib/libsodium/libsodium-wrappers.mjs'
 import { addPublicKey } from './3y3.ts'
 import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
-import { after, before } from '@valenced/patcher'
-
-async function init() {
-    await sodium.ready
-}
+import { before } from '@valenced/patcher'
 
 interface StorageData {
     encryptionPublicKey: string
@@ -24,16 +20,41 @@ export default plugin<{ jsonStorage: StorageData }>({
         }
     },
 
-    start({ jsonStorage, cleanup }) {
-        const settings = jsonStorage.cache
+    async start({ jsonStorage, cleanup }) {
+        await sodium.ready
 
-        if (!settings?.encryptionPrivateKey || !settings?.encryptionPublicKey) {
+        const settings = await jsonStorage.get()
+
+        if (!settings.encryptionPrivateKey || !settings.encryptionPublicKey) {
             const keys = sodium.crypto_box_keypair()
 
-            jsonStorage.set({
+            await jsonStorage.set({
                 encryptionPublicKey: sodium.to_base64(keys.publicKey),
                 encryptionPrivateKey: sodium.to_base64(keys.privateKey)
             })
         }
+
+        cleanup(
+            getModules(
+                withProps<any>('sendMessage', 'revealMessage'),
+                mod => {
+                    cleanup(
+                        before(mod, 'sendMessage', args => {
+                            const msg = args[1]
+
+                            if (msg?.content) {
+                                args[1] = {
+                                    ...msg,
+                                    content: addPublicKey(msg.content, settings.encryptionPublicKey)
+                                }
+                            }
+
+                            return args
+                        })
+                    )
+                },
+                { max: 1 }
+            )
+        )
     }
 })
