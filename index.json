@@ -209,6 +209,30 @@
         }
       }
     },
+    "com.xezjk.e2ee": {
+      "name": "E2EE",
+      "description": "Enables End To End Encryption for users using the plugin.",
+      "author": "Xezjk <985520795126206464>",
+      "icon": "ic_hide_24px",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://xezjk.github.io/valenced-plugins/pool/com.xezjk.e2ee@1.0.0.zip",
+          "sha256": "85a4dc5514988d348b05513113e0030219b1503b91371130796037a53bec11f2",
+          "size": 152127,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "com.xezjk.leave-that-out": {
       "name": "Leave That Out!",
       "description": "Automatically censors swears in messages whilst you send them.",
