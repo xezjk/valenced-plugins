@@ -4,7 +4,9 @@ import { getModules } from '@valenced/modules/finders'
 import { withProps } from '@valenced/modules/finders/filters'
 import { after, before } from '@valenced/patcher'
 
-await sodium.ready
+async function init() {
+    await sodium.ready
+}
 
 interface StorageData {
     encryptionPublicKey: string
@@ -25,6 +27,8 @@ export default plugin<{ jsonStorage: StorageData }>({
     start({ api }) {
         const settings = api.jsonStorage.use();
         const { cleanup } = api
+        
+        init()
 
         if (!settings?.encryptionPrivateKey || !settings?.encryptionPublicKey) {
             const encryptionKeys = sodium.crypto_box_keypair();
