@@ -215,7 +215,7 @@
       "author": "Xezjk <985520795126206464>",
       "icon": "ic_hide_24px",
       "channels": {
-        "latest": "1.0.0.2"
+        "latest": "1.0.0.3"
       },
       "versions": {
         "1.0.0.1": {
@@ -235,6 +235,19 @@
           "url": "https://xezjk.github.io/valenced-plugins/pool/com.xezjk.e2ee@1.0.0.2.zip",
           "sha256": "dd8a48681fc07d7aa486712bfd1152f372fe16f0306c93d8653b4a14c31b5e14",
           "size": 151875,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.0.3": {
+          "url": "https://xezjk.github.io/valenced-plugins/pool/com.xezjk.e2ee@1.0.0.3.zip",
+          "sha256": "43076b7d2b6e3fae3073b298834bf5bdfa94844a1b72cb811ccdf2f7f76dfb26",
+          "size": 152110,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
