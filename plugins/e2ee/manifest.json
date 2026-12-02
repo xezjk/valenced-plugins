@@ -1,11 +1,11 @@
 {
 	"format": 1,
-	"id": "com.xezjk.leave-that-out",
-	"name": "Leave That Out!",
-	"description": "Automatically censors swears in messages whilst you send them.",
+	"id": "com.xezjk.e2ee",
+	"name": "E2EE",
+	"description": "Enables End To End Encryption for users using the plugin.",
 	"author": "Xezjk <985520795126206464>",
-	"icon": "TextIcon", 
-    "version": "1.1.7",
+	"icon": "ic_hide_24px", 
+    "version": "1.0.0",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"
