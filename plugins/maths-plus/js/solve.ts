@@ -94,7 +94,7 @@ function solveExpression(expression: string): number {
     source = source.replace(/\*\*/g, "^");
 
     const tokens = source.match(
-        /(?:\d+(?:\.\d*)?|\.\d+)|[a-zA-Z]+|[πΠτ∞√∛∜^+\-*/%()!|]/g
+        /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z]+|[πΠτ∞√∛∜^+\-*/%()!|]/g
     );
 
     if (!tokens || source.replace(/\s/g, "") !== tokens.join("")) {
