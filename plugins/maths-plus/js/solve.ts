@@ -68,6 +68,10 @@ function gamma(z: number): number {
         9.984369578019572e-6,
         1.5056327351493116e-7
     ];
+    
+    if (Number.isInteger(z) && z <= 0) {
+        return Infinity;
+    }
 
     if (z < 0.5) {
         return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
@@ -187,6 +191,7 @@ function solveExpression(expression: string): number {
             /^\d/.test(token) ||
             token in constants ||
             token in functions ||
+            token === "!" ||
             token === "(" ||
             token === "√" ||
             token === "∛" ||
@@ -385,10 +390,6 @@ function solveExpression(expression: string): number {
 
     if (position !== parsedTokens.length) {
         throw new Error("Unexpected token: " + peek());
-    }
-
-    if (Number.isNaN(result)) {
-        throw new Error("Invalid result");
     }
 
     return result;
