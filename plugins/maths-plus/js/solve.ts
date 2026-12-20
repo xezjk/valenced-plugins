@@ -1,3 +1,4 @@
+
 const additionSigns: string[] = ["+", "＋", "⊕"];
 const subtractionSigns: string[] = ["-", "−", "－", "–", "—"];
 const multiplicationSigns: string[] = ["x", "X", "×", "·", "⋅", "*"];
@@ -21,8 +22,8 @@ const functions: Record<string, (n: number) => number> = {
     sqrt: Math.sqrt,
     cbrt: Math.cbrt,
     qdrt: n => {
-        if (n < 0) throw new Error("Invalid fourth root")
-        return Math.sqrt(Math.sqrt(n))
+        if (n < 0) throw new Error("Invalid fourth root");
+        return Math.sqrt(Math.sqrt(n));
     },
 
     sin: n => Math.sin(n * Math.PI / 180),
@@ -68,7 +69,7 @@ function gamma(z: number): number {
         9.984369578019572e-6,
         1.5056327351493116e-7
     ];
-    
+
     if (Number.isInteger(z) && z <= 0) {
         return Infinity;
     }
@@ -174,43 +175,31 @@ function solveExpression(expression: string): number {
 
     const parsedTokens: string[] = [];
     let insideAbsolute = false;
-    let previousWasClosingPipe = false;
+    let previousEndsValue = false;
 
     for (const token of tokens) {
-        const previous = parsedTokens[parsedTokens.length - 1];
-
-        const previousEndsValue = previous !== undefined && (
-            /^\d/.test(previous) ||
-            previous in constants ||
-            previous === ")" ||
-            previous === "!" ||
-            (previous === "|" && previousWasClosingPipe)
-        );
-
         const currentStartsValue =
             /^\d/.test(token) ||
             token in constants ||
             token in functions ||
-            token === "!" ||
             token === "(" ||
             token === "√" ||
             token === "∛" ||
             token === "∜" ||
             (token === "|" && !insideAbsolute);
 
-        if (
-            previousEndsValue &&
-            currentStartsValue &&
-            !(previous in functions && token === "(")
-        ) {
+        if (previousEndsValue && currentStartsValue) {
             parsedTokens.push("*");
         }
 
         if (token === "|") {
             insideAbsolute = !insideAbsolute;
-            previousWasClosingPipe = insideAbsolute === false;
-        } else {
-            previousWasClosingPipe = false;
+            previousEndsValue = !insideAbsolute;
+        } else if (token !== "!" && token !== "?") {
+            previousEndsValue =
+                /^\d/.test(token) ||
+                token in constants ||
+                token === ")";
         }
 
         parsedTokens.push(token);
@@ -306,14 +295,14 @@ function solveExpression(expression: string): number {
 
     function parsePrimary(): number {
         const token = peek();
-        
-        if (token === "!") {
-            consume();
-            return subfactorial(parsePrimary());
-        }
 
         if (!token) {
             throw new Error("Unexpected end of expression");
+        }
+
+        if (token === "!") {
+            consume();
+            return subfactorial(parsePostfix());
         }
 
         if (token === "|") {
