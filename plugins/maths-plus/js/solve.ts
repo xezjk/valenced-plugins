@@ -1,4 +1,3 @@
-
 const additionSigns: string[] = ["+", "＋", "⊕"];
 const subtractionSigns: string[] = ["-", "−", "－", "–", "—"];
 const multiplicationSigns: string[] = ["x", "X", "×", "·", "⋅", "*"];
@@ -116,7 +115,7 @@ function factorial(n: number, step = 1): number {
 }
 
 function subfactorial(n: number): number {
-    if (!Number.isInteger(n) || n < 0 || n > 170) {
+    if (!Number.isInteger(n) || n < 0) {
         throw new Error("Invalid subfactorial");
     }
 
@@ -192,7 +191,6 @@ function solveExpression(expression: string): number {
             /^\d/.test(token) ||
             token in constants ||
             token in functions ||
-            token === "!" ||
             token === "(" ||
             token === "√" ||
             token === "∛" ||
