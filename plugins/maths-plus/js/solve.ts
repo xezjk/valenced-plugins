@@ -10,7 +10,11 @@ const constants: Record<string, number> = {
     tau: Math.PI * 2,
     τ: Math.PI * 2,
     infinity: Infinity,
-    "∞": Infinity
+    "∞": Infinity,
+    undefined: NaN,
+    nan: NaN,
+    indeterminate: NaN,
+    undetermined: NaN
 };
 
 const functions: Record<string, (n: number) => number> = {
@@ -53,9 +57,48 @@ const superscripts: Record<string, string> = {
     "⁸": "8", "⁹": "9"
 };
 
+function gamma(z: number): number {
+    const p = [
+        676.5203681218851,
+        -1259.1392167224028,
+        771.3234287776531,
+        -176.6150291621406,
+        12.507343278686905,
+        -0.13857109526572012,
+        9.984369578019572e-6,
+        1.5056327351493116e-7
+    ];
+
+    if (z < 0.5) {
+        return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+    }
+
+    z -= 1;
+
+    let x = 0.9999999999998099;
+
+    for (let i = 0; i < p.length; i++) {
+        x += p[i] / (z + i + 1);
+    }
+
+    const t = z + p.length - 0.5;
+
+    return Math.sqrt(2 * Math.PI) *
+        Math.pow(t, z + 0.5) *
+        Math.exp(-t) * x;
+}
+
 function factorial(n: number, step = 1): number {
-    if (!Number.isInteger(n) || n < 0 || n > 170 || step < 1) {
+    if (!Number.isFinite(n) || n < 0 || n > 170 || step < 1) {
         throw new Error("Invalid factorial");
+    }
+
+    if (step === 1) {
+        return gamma(n + 1);
+    }
+
+    if (!Number.isInteger(n)) {
+        throw new Error("Multifactorial requires an integer");
     }
 
     let result = 1;
@@ -65,6 +108,30 @@ function factorial(n: number, step = 1): number {
     }
 
     return result;
+}
+
+function subfactorial(n: number): number {
+    if (!Number.isInteger(n) || n < 0 || n > 170) {
+        throw new Error("Invalid subfactorial");
+    }
+
+    if (n === 0) return 1;
+    if (n === 1) return 0;
+
+    let a = 1;
+    let b = 0;
+
+    for (let i = 2; i <= n; i++) {
+        const next = (i - 1) * (a + b);
+        a = b;
+        b = next;
+    }
+
+    return b;
+}
+
+function termial(n: number): number {
+    return n * (n + 1) / 2;
 }
 
 function solveExpression(expression: string): number {
@@ -94,7 +161,7 @@ function solveExpression(expression: string): number {
     source = source.replace(/\*\*/g, "^");
 
     const tokens = source.match(
-        /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z]+|[πΠτ∞√∛∜^+\-*/%()!|]/g
+        /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z]+|[πΠτ∞√∛∜^+\-*/%()!?|]/g
     );
 
     if (!tokens || source.replace(/\s/g, "") !== tokens.join("")) {
@@ -176,10 +243,6 @@ function solveExpression(expression: string): number {
             const operator = consume();
             const right = parseUnary();
 
-            if ((operator === "/" || operator === "%") && right === 0) {
-                throw new Error("Division by zero");
-            }
-
             if (operator === "*") result *= right;
             if (operator === "/") result /= right;
             if (operator === "%") result %= right;
@@ -216,7 +279,13 @@ function solveExpression(expression: string): number {
     function parsePostfix(): number {
         let result = parsePrimary();
 
-        while (peek() === "!") {
+        while (peek() === "!" || peek() === "?") {
+            if (peek() === "?") {
+                consume();
+                result = termial(result);
+                continue;
+            }
+
             let count = 0;
 
             while (peek() === "!") {
@@ -232,6 +301,11 @@ function solveExpression(expression: string): number {
 
     function parsePrimary(): number {
         const token = peek();
+        
+        if (token === "!") {
+            consume();
+            return subfactorial(parsePrimary());
+        }
 
         if (!token) {
             throw new Error("Unexpected end of expression");
