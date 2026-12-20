@@ -98,6 +98,16 @@ function factorial(n: number, step = 1): number {
     }
 
     if (step === 1) {
+        if (Number.isInteger(n)) {
+            let result = 1;
+
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+
+            return result;
+        }
+
         return gamma(n + 1);
     }
 
@@ -175,6 +185,7 @@ function solveExpression(expression: string): number {
     const parsedTokens: string[] = [];
     let insideAbsolute = false;
     let previousWasClosingPipe = false;
+    let previousBangWasPrefix = false;
 
     for (const token of tokens) {
         const previous = parsedTokens[parsedTokens.length - 1];
@@ -183,7 +194,7 @@ function solveExpression(expression: string): number {
             /^\d/.test(previous) ||
             previous in constants ||
             previous === ")" ||
-            previous === "!" ||
+            (previous === "!" && !previousBangWasPrefix) ||
             (previous === "|" && previousWasClosingPipe)
         );
 
@@ -196,6 +207,9 @@ function solveExpression(expression: string): number {
             token === "∛" ||
             token === "∜" ||
             (token === "|" && !insideAbsolute);
+
+        const currentBangIsPrefix =
+            token === "!" && !previousEndsValue;
 
         if (
             previousEndsValue &&
@@ -212,6 +226,7 @@ function solveExpression(expression: string): number {
             previousWasClosingPipe = false;
         }
 
+        previousBangWasPrefix = currentBangIsPrefix;
         parsedTokens.push(token);
     }
 
