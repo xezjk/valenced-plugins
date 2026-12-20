@@ -215,7 +215,7 @@
       "author": "Xezjk <985520795126206464>",
       "icon": "StaffBadgeIcon",
       "channels": {
-        "latest": "1.1.7"
+        "latest": "1.1.8"
       },
       "versions": {
         "1.0.0": {
@@ -339,6 +339,19 @@
           "url": "https://xezjk.github.io/valenced-plugins/pool/com.xezjk.maths-plus@1.1.7.zip",
           "sha256": "4aaedc3923ef3ea210c369ee70ed4a613c2be9a820d0aa5b8fbad73b9ac16ce7",
           "size": 14135,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.8": {
+          "url": "https://xezjk.github.io/valenced-plugins/pool/com.xezjk.maths-plus@1.1.8.zip",
+          "sha256": "fccf2d5fb1dcc19c79fc65e596a6e62b4f1c5ee9fcfb9649fa07231b8438600a",
+          "size": 14177,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
